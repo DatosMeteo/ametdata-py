@@ -6,7 +6,7 @@ CORRECT_SETUP = [
     "!pip install -q aemetdata\n",
     "\n",
     "# \u2500\u2500 API Key \u2500\u2500\u2500 Pon aqu\u00ed tu clave de https://opendata.aemet.es \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n",
-    "API_KEY = \"***CLAVE-AEMET-QUITADA***\"\n",
+    "import os; API_KEY = os.environ.get(\"AEMET_API_KEY\", \"\")  # o en Colab, el secreto AEMET_API_KEY\n",
     "\n",
     "# En Google Colab puedes guardarla como secreto (icono llave en el panel lateral)\n",
     "try:\n",
@@ -16,6 +16,9 @@ CORRECT_SETUP = [
     "    pass\n",
     "\n",
     "import pandas as pd\n",
+    "if not API_KEY:\n",
+    "    from getpass import getpass\n",
+    "    API_KEY = getpass(\"API Key de AEMET OpenData (https://opendata.aemet.es): \")\n",
     "print(f\"Listo. API key: {API_KEY[:8]}...\")\n"
 ]
 

@@ -1,7 +1,5 @@
 import json, os
 
-API_KEY = "***CLAVE-AEMET-QUITADA***"
-
 NOTEBOOK_META = {
     "kernelspec": {
         "display_name": "Python 3.11 (aemetdata)",
@@ -29,7 +27,7 @@ def setup_lines(extra_import=None):
         "!pip install -q aemetdata nest_asyncio\n",
         "\n",
         "# -- API Key ---------------------------------------------------------\n",
-        f'API_KEY = "{API_KEY}"\n',
+        'import os; API_KEY = os.environ.get("AEMET_API_KEY", "")  # o en Colab, el secreto AEMET_API_KEY\n',
         "\n",
         "# En Google Colab guarda tu clave como secreto con nombre AEMET_API_KEY\n",
         "try:\n",
@@ -43,6 +41,8 @@ def setup_lines(extra_import=None):
     ]
     if extra_import:
         lines.append(extra_import + "\n")
+    lines += ['if not API_KEY:\n', '    from getpass import getpass\n',
+              '    API_KEY = getpass("API Key de AEMET OpenData (https://opendata.aemet.es): ")\n']
     lines.append('print(f"Listo. API key: {API_KEY[:8]}...")\n')
     return lines
 
@@ -229,7 +229,7 @@ for nb in NBS:
     ok = all([
         "nest_asyncio" in src0,
         "!pip install" in src0,
-        "eyJhbGciOiJIUzI1NiJ9" in src0,
+        "AEMET_API_KEY" in src0 and "getpass" in src0,
         ks == "python311",
     ])
     print(f"{'OK  ' if ok else 'FAIL'} {nb} ({len(data['cells'])} cells, kernel={ks})")
